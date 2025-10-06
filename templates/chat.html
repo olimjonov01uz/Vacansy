@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chat — Vakansiyalar</title>
+
+  <!-- Bootstrap simple use for modals/buttons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f4f6fb;
+      --card:#ffffff;
+      --accent:#6a11cb;
+      --accent2:#2575fc;
+      --muted:#6b7280;
+      --glass: rgba(255,255,255,0.7);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:#111;
+    }
+
+    .app {
+      max-width:1100px;
+      margin:24px auto;
+      background:transparent;
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:18px;
+      padding:10px;
+    }
+
+    /* Left chat list */
+    .chats {
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.06);
+      height:80vh;
+      display:flex;
+      flex-direction:column;
+    }
+    .chats .top {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-bottom:10px;
+    }
+    .chats .search{flex:1}
+    .chat-list {
+      overflow:auto;
+      padding-right:6px;
+    }
+    .chat-item{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border-radius:8px;
+      cursor:pointer;
+      transition:background .15s, transform .05s;
+    }
+    .chat-item:hover{background:linear-gradient(90deg, rgba(106,17,203,0.06), rgba(37,117,252,0.03)); transform:translateY(-1px)}
+    .chat-item.active{background:linear-gradient(90deg, rgba(106,17,203,0.12), rgba(37,117,252,0.06));}
+    .avatar{
+      width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      flex:0 0 44px;
+    }
+    .chat-meta{flex:1; min-width:0;}
+    .chat-meta .title{font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .chat-meta .subtitle{font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .chat-right{font-size:12px;color:var(--muted); text-align:right; min-width:70px;}
+
+    /* Main chat area */
+    .conversation {
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.06);
+      padding:12px;
+      height:80vh;
+      display:flex;
+      flex-direction:column;
+    }
+    .conv-header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      border-bottom:1px solid #f0f0f0;
+      padding-bottom:10px;
+      margin-bottom:10px;
+    }
+    .conv-messages{
+      flex:1;
+      overflow:auto;
+      padding:8px;
+    }
+    .msg {
+      max-width:72%;
+      padding:10px 12px;
+      margin:8px 0;
+      border-radius:12px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.03);
+      line-height:1.3;
+      position:relative;
+    }
+    .msg.me{
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      color:#fff;
+      margin-left:auto;
+      border-bottom-right-radius:4px;
+    }
+    .msg.other{
+      background:#f8f9fb;
+      color:#111;
+      border-bottom-left-radius:4px;
+    }
+    .msg .time{font-size:11px;color:rgba(255,255,255,0.8);opacity:0.85;margin-top:6px;display:block;}
+    .msg.other .time{color:var(--muted);opacity:0.9}
+
+    .conv-input {
+      display:flex;
+      gap:8px;
+      margin-top:10px;
+      align-items:center;
+    }
+    .conv-input textarea{
+      flex:1;
+      resize:none;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #e6edf3;
+      box-shadow:0 6px 20px rgba(37,117,252,0.04);
+      min-height:48px;
+      font-family:inherit;
+    }
+    .btn-send{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;
+    }
+
+    /* Small screens: stack */
+    @media(max-width:900px){
+      .app{grid-template-columns:1fr; padding:8px}
+      .chats{height:40vh; order:2}
+      .conversation{order:1; height:55vh}
+    }
+
+    /* small polish */
+    .muted{color:var(--muted);font-size:13px}
+    .empty-state{padding:30px;text-align:center;color:var(--muted)}
+    .small{font-size:13px}
+    .actions{display:flex;gap:6px;align-items:center}
+    .btn-ghost{background:transparent;border:1px solid #e9e9ee;padding:6px 8px;border-radius:8px}
+  </style>
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- LEFT: Chats list -->
+    <div class="chats">
+      <div class="top">
+        <input id="chatSearch" class="form-control search" placeholder="Suhbatlarda qidirish..." />
+        <button class="btn btn-ghost" id="btnNewChat" title="Yangi chat">+ Yangi</button>
+      </div>
+
+      <div class="chat-list" id="chatList">
+        <!-- chat items inserted by JS -->
+      </div>
+
+      <div class="mt-3 small muted text-center">Sizda <span id="chatCount">0</span> ta suhbat bor</div>
+    </div>
+
+    <!-- RIGHT: Conversation -->
+    <div class="conversation">
+      <div class="conv-header" id="convHeader">
+        <div class="avatar" id="convAvatar">💬</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div id="convTitle" style="font-weight:700">Suhbat tanlanmagan</div>
+              <div id="convSubtitle" class="muted small">Yangi chat yarating yoki chapdan tanlang</div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" id="btnDeleteChat" title="Suhbatni oʻchirish">O'chirish</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="conv-messages" id="convMessages">
+        <div class="empty-state" id="emptyState">Suhbat tanlanmagan. Chapdan tanlang yoki yangi yaratish tugmasini bosing.</div>
+      </div>
+
+      <div class="conv-input" id="convInputRow" style="display:none">
+        <textarea id="messageText" placeholder="Xabar yozing..."></textarea>
+        <button class="btn-send" id="sendBtn">Yuborish</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal: New Chat -->
+  <div class="modal fade" id="newChatModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Yangi suhbat</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Suhbat nomi</label>
+            <input id="newChatName" class="form-control" placeholder="Masalan: HR bo'lim yoki John Doe" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Birinchi xabar (ixtiyoriy)</label>
+            <textarea id="newChatFirst" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="text-end">
+            <button class="btn btn-ghost" data-bs-dismiss="modal">Bekor</button>
+            <button class="btn btn-send" id="createChatBtn">Yaratish</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (for modal) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Demo data structure
+    let chats = [
+      {
+        id: genId(),
+        name: 'HR Bo\'lim',
+        avatar: 'HR',
+        messages: [
+          {from: 'other', text: 'Assalomu alaykum! Ishonchli hujjat bormi?', time: now()},
+          {from: 'me', text: 'Salom! Ha, hujjatni yubordim.', time: now()}
+        ]
+      },
+      {
+        id: genId(),
+        name: 'Muhandislar jamoasi',
+        avatar: 'EN',
+        messages: [
+          {from:'other', text:'Sprint rejasini tekshirib chiqdim.', time: now()}
+        ]
+      }
+    ];
+
+    let currentChatId = null;
+
+    // Helpers
+    function genId(){ return 'c_' + Math.random().toString(36).slice(2,9); }
+    function now(){ const d=new Date(); return d.toLocaleString(); }
+
+    // Elements
+    const chatListEl = document.getElementById('chatList');
+    const chatCountEl = document.getElementById('chatCount');
+    const chatSearch = document.getElementById('chatSearch');
+    const btnNewChat = document.getElementById('btnNewChat');
+    const newChatModal = new bootstrap.Modal(document.getElementById('newChatModal'));
+    const createChatBtn = document.getElementById('createChatBtn');
+    const newChatName = document.getElementById('newChatName');
+    const newChatFirst = document.getElementById('newChatFirst');
+
+    const convTitle = document.getElementById('convTitle');
+    const convSubtitle = document.getElementById('convSubtitle');
+    const convAvatar = document.getElementById('convAvatar');
+    const convMessages = document.getElementById('convMessages');
+    const convInputRow = document.getElementById('convInputRow');
+    const messageText = document.getElementById('messageText');
+    const sendBtn = document.getElementById('sendBtn');
+    const btnDeleteChat = document.getElementById('btnDeleteChat');
+    const emptyState = document.getElementById('emptyState');
+
+    // Render chat list
+    function renderChatList(filter=''){
+      chatListEl.innerHTML = '';
+      const q = filter.trim().toLowerCase();
+      const list = chats.filter(c => c.name.toLowerCase().includes(q) || (c.messages && c.messages.some(m=>m.text.toLowerCase().includes(q))));
+      list.forEach(c => {
+        const last = c.messages && c.messages.length ? c.messages[c.messages.length-1] : null;
+        const el = document.createElement('div');
+        el.className = 'chat-item' + (currentChatId === c.id ? ' active':'');
+        el.innerHTML = `
+          <div class="avatar">${escapeHtml(c.avatar||c.name.slice(0,2).toUpperCase())}</div>
+          <div class="chat-meta">
+            <div class="title">${escapeHtml(c.name)}</div>
+            <div class="subtitle small">${last ? escapeHtml(last.text.slice(0,60)) : '<span class=\"muted\">Suhbat bo\'sh</span>'}</div>
+          </div>
+          <div class="chat-right small muted">${ last ? escapeHtml(last.time) : '' }</div>
+        `;
+        el.onclick = ()=> openChat(c.id);
+        chatListEl.appendChild(el);
+      });
+      chatCountEl.textContent = list.length;
+    }
+
+    // Open a chat
+    function openChat(id){
+      const chat = chats.find(x=>x.id===id); if(!chat) return;
+      currentChatId = id;
+      renderChatList(chatSearch.value);
+      convTitle.textContent = chat.name;
+      convSubtitle.textContent = (chat.messages && chat.messages.length) ? chat.messages[chat.messages.length-1].text.slice(0,80) : 'Suhbat bo\'sh';
+      convAvatar.textContent = chat.avatar || chat.name.slice(0,2).toUpperCase();
+      convMessages.innerHTML = '';
+      if(!chat.messages || chat.messages.length===0){
+        convMessages.innerHTML = '<div class="empty-state">Bu suhbatda hali xabar yo‘q. Birinchi xabarni yozing.</div>';
+      } else {
+        chat.messages.forEach(m => appendMessageEl(m));
+        // scroll to bottom
+        convMessages.scrollTop = convMessages.scrollHeight;
+      }
+      convInputRow.style.display = 'flex';
+      emptyState.style.display = 'none';
+    }
+
+    // Append message DOM
+    function appendMessageEl(m){
+      const div = document.createElement('div');
+      div.className = 'msg ' + (m.from==='me' ? 'me' : 'other');
+      div.innerHTML = `<div>${escapeHtml(m.text)}</div><span class="time">${escapeHtml(m.time)}</span>`;
+      convMessages.appendChild(div);
+    }
+
+    // Send message
+    function sendMessage(){
+      const txt = messageText.value.trim(); if(!txt || !currentChatId) return;
+      const chat = chats.find(c=>c.id===currentChatId);
+      const msg = {from:'me', text:txt, time:now()};
+      chat.messages.push(msg);
+      appendMessageEl(msg);
+      messageText.value='';
+      // scroll
+      convMessages.scrollTop = convMessages.scrollHeight;
+      renderChatList(chatSearch.value);
+    }
+
+    // Create new chat
+    btnNewChat.addEventListener('click', ()=>{
+      newChatName.value=''; newChatFirst.value=''; newChatModal.show();
+    });
+
+    createChatBtn.addEventListener('click', ()=>{
+      const name = newChatName.value.trim() || ('Suhbat ' + (chats.length+1));
+      const first = newChatFirst.value.trim();
+      const id = genId();
+      const chat = { id, name, avatar: name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase(), messages: [] };
+      if(first) chat.messages.push({from:'other', text:first, time:now()});
+      chats.unshift(chat); // newest on top
+      newChatModal.hide();
+      renderChatList(chatSearch.value);
+      openChat(id);
+    });
+
+    // Delete chat
+    btnDeleteChat.addEventListener('click', ()=>{
+      if(!currentChatId) return;
+      if(!confirm('Suhbatni rostdan o\'chirmoqchimisiz?')) return;
+      chats = chats.filter(c=>c.id !== currentChatId);
+      currentChatId = null;
+      convMessages.innerHTML = '';
+      convTitle.textContent = 'Suhbat tanlanmagan';
+      convSubtitle.textContent = 'Yangi chat yarating yoki chapdan tanlang';
+      convAvatar.textContent = '💬';
+      convInputRow.style.display = 'none';
+      emptyState.style.display = 'block';
+      renderChatList(chatSearch.value);
+    });
+
+    // Edit message sending by Enter
+    messageText.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+    });
+    sendBtn.addEventListener('click', sendMessage);
+
+    // Edit chat (simple rename by double-click on title)
+    convTitle.addEventListener('dblclick', ()=>{
+      if(!currentChatId) return;
+      const chat = chats.find(c=>c.id===currentChatId);
+      const newName = prompt('Yangi nomni kiriting', chat.name);
+      if(newName && newName.trim()){
+        chat.name = newName.trim();
+        chat.avatar = chat.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+        renderChatList(chatSearch.value);
+        openChat(chat.id);
+      }
+    });
+
+    // Search chats live
+    chatSearch.addEventListener('input', ()=> renderChatList(chatSearch.value));
+
+    // Utilities
+    function escapeHtml(str){
+      if(!str) return '';
+      return str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    }
+
+    // Initial render
+    renderChatList();
+    // Optionally open first chat
+    if(chats.length) openChat(chats[0].id);
+  </script>
+</body>
+</html>

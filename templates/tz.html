@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ish qidirish — tz</title>
+  <meta name="description" content="Oʻzbekistonda ish qidiruvchilar va ish beruvchilarni bogʻlovchi platforma." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0e1116;
+      --card:#151a22;
+      --muted:#8a93a3;
+      --text:#e9edf3;
+      --brand:#5bbcff;
+      --brand-2:#7ad1b8;
+      --white:#fff;
+      --shadow:rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+
+    .container{max-width:1200px;margin:auto;padding:0 16px}
+
+    /* Header */
+    header{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.7);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav{display:flex;align-items:center;gap:16px;padding:14px 0}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:700}
+    .logo-badge{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;font-weight:800;color:#091018}
+    .nav-links{margin-left:auto;display:flex;gap:18px;align-items:center}
+    .nav-links a{color:var(--muted);padding:8px 12px;border-radius:10px;text-decoration:none}
+    .nav-links a:hover{background:rgba(255,255,255,.08);color:var(--text)}
+    .cta{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0a0f12;font-weight:700;padding:10px 14px;border-radius:12px;text-decoration:none}
+
+    /* Hero */
+    .hero{padding:60px 0;background:linear-gradient(120deg,#2563eb,#06b6d4);color:var(--white)}
+    .hero-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:30px}
+    .hero-text h1{font-size:40px;margin-bottom:12px}
+    .hero-text p{font-size:18px;margin-bottom:20px}
+    .hero-img img{max-width:100%}
+    .search-box{display:grid;gap:10px;background:var(--white);padding:14px;border-radius:16px;box-shadow:0 4px 12px var(--shadow)}
+    .search-box input,.search-box select{padding:12px;border-radius:10px;border:1px solid #ddd;font-size:14px}
+    .search-box button{padding:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));border:none;border-radius:10px;font-weight:700;cursor:pointer}
+
+    /* Section */
+    .section{padding:40px 0}
+    .section h2{margin-bottom:20px;font-size:24px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;display:grid;gap:10px}
+    .job-top{display:flex;gap:12px;align-items:center}
+    .avatar{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+    .meta{color:var(--muted);font-size:14px}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06)}
+    .btn{padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0a0f12;font-weight:700;text-decoration:none;display:inline-block}
+
+    /* Profile & Auth */
+    .columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .panel{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
+    .panel h3{margin:0}
+    .field{display:grid;gap:6px}
+    .field input{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:#0e1218;color:var(--text)}
+    .inline{display:flex;gap:10px;flex-wrap:wrap}
+
+    /* Footer */
+    footer{border-top:1px solid rgba(255,255,255,.08);margin-top:30px}
+    .foot{padding:18px 0;display:flex;justify-content:space-between;color:var(--muted);flex-wrap:wrap;gap:10px}
+    .chip{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);text-decoration:none;color:var(--muted)}
+    
+    @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.hero-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}.hero-text h1{font-size:28px}}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a class="logo" href="#"><span class="logo-badge">TZ</span>tz</a>
+      <nav class="nav-links">
+        <a href="#">Bosh sahifa</a>
+        <a href="#vakansiyalar">Vakansiyalar</a>
+        <a href="#profil">Profil</a>
+        <a class="cta" href="#kirish">Roʻyxatdan oʻtish</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <h1>O‘z orzuingizdagi ishni toping</h1>
+        <p>tz orqali tez va oson ro‘yxatdan o‘tib, ish beruvchilar bilan bog‘laning.</p>
+        <form class="search-box">
+          <input type="text" placeholder="Kasb yoki kalit so‘z..." />
+          <select>
+            <option>Viloyatni tanlang</option>
+            <option>Toshkent</option><option>Andijon</option><option>Farg‘ona</option>
+            <option>Namangan</option><option>Samarqand</option><option>Buxoro</option>
+            <option>Xorazm</option><option>Surxondaryo</option><option>Qashqadaryo</option>
+            <option>Jizzax</option><option>Sirdaryo</option><option>Navoiy</option>
+            <option>Qoraqalpog‘iston</option>
+          </select>
+          <select>
+            <option>Kasb kategoriyasi</option>
+            <option>IT & Dasturlash</option><option>Marketing & SMM</option>
+            <option>Logistika</option><option>Taʼlim</option><option>Moliyaviy</option>
+            <option>Tibbiyot</option><option>Qurilish</option><option>Servis & Xizmat</option>
+            <option>Haydovchi</option><option>Operator / Call-center</option>
+            <option>Restoran / Oshpaz</option>
+          </select>
+          <select>
+            <option>Til kurslari</option>
+            <option>Ingliz tili</option><option>Rus tili</option>
+            <option>Koreys tili</option><option>Nemis tili</option>
+            <option>Arab tili</option><option>Fransuz tili</option>
+          </select>
+          <button type="submit">Qidirish</button>
+        </form>
+      </div>
+      <div class="hero-img">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135673.png" alt="Ish qidirish">
+      </div>
+    </div>
+  </section>
+
+  <!-- Jobs -->
+  <section id="vakansiyalar" class="section">
+    <div class="container">
+      <h2>Ajratilgan vakansiyalar</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="job-top"><span class="avatar"></span><div><b>Frontend Developer</b><div class="meta">TechnoSoft • Toshkent</div></div></div>
+          <p class="meta">Talablar: HTML, CSS, JS. 1 yil tajriba.</p>
+          <div class="tags"><span class="tag">Uydan ishlash</span><span class="tag">6 – 10 mln</span></div>
+          <a class="btn" href="#kirish">Ariza topshirish</a>
+        </div>
+        <div class="card">
+          <div class="job-top"><span class="avatar"></span><div><b>SMM Mutaxassisi</b><div class="meta">MarketPro • Andijon</div></div></div>
+          <p class="meta">Instagram, TikTok, reklama boshqaruvi.</p>
+          <div class="tags"><span class="tag">4 – 7 mln</span><span class="tag">Part-time</span></div>
+          <a class="btn" href="#kirish">Ariza topshirish</a>
+        </div>
+        <div class="card">
+          <div class="job-top"><span class="avatar"></span><div><b>Haydovchi</b><div class="meta">Logistika Plus • Fargʻona</div></div></div>
+          <p class="meta">2 yillik haydovchilik tajribasi talab qilinadi.</p>
+          <div class="tags"><span class="tag">3 – 5 mln</span><span class="tag">Kunlik toʻlov</span></div>
+          <a class="btn" href="#kirish">Ariza topshirish</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Profile & Auth -->
+  <section id="profil" class="section">
+    <div class="container columns">
+      <div class="panel">
+        <h3>Profil maʼlumotlari</h3>
+        <div class="field"><label>Ism Familya</label><input placeholder="Ali Valiyev"></div>
+        <div class="field"><label>Telefon</label><input placeholder="+998 90 123 45 67"></div>
+        <div class="inline"><a class="btn" href="#">Saqlash</a><a class="btn" href="#">Rezyume yuklash</a></div>
+      </div>
+      <div class="panel">
+        <h3>Kirish / Roʻyxatdan oʻtish</h3>
+        <div class="field"><label>E-mail</label><input type="email" placeholder="siz@pochta.uz"></div>
+        <div class="field"><label>Parol</label><input type="password" placeholder="••••••••"></div>
+        <div class="inline"><a class="btn" href="#kirish">Kirish</a><a class="btn" href="#ro-yxat">Roʻyxatdan oʻtish</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container foot">
+      <small>© <span id="yil"></span> tz — Ish qidiruvchi platforma</small>
+      <div class="inline"><a class="chip" href="#">Maxfiylik</a><a class="chip" href="#">Shartlar</a></div>
+    </div>
+  </footer>
+
+  <script>document.getElementById('yil').textContent=new Date().getFullYear();</script>
+</body>
+</html>

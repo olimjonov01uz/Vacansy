@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vakansiyalar boshqaruvi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f4f6fb;
+      --card:#ffffff;
+      --primary:#6a11cb;
+      --secondary:#2575fc;
+      --muted:#6b7280;
+      --gradient:linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+    body{background:var(--bg);font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111;transition:background 0.3s,color 0.3s}
+    .container{max-width:1100px}
+    .page-title{margin:0;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+    .card{background:var(--card);border-radius:14px;border:0;box-shadow:0 6px 20px rgba(0,0,0,0.08);transition:background 0.3s}
+    .table-header th{background:var(--gradient);color:#fff;border:0}
+    .btn-gradient{background:var(--gradient);color:#fff;border:none;border-radius:30px;padding:8px 18px;font-weight:500;transition:0.3s}
+    .btn-gradient:hover{opacity:0.9;transform:translateY(-2px)}
+    .btn-mode{border-radius:50%;padding:8px 12px;border:none;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    .btn-outline-primary{border-color:var(--primary);color:var(--primary);transition:0.3s}
+    .btn-outline-primary:hover{background:var(--primary);color:#fff;transform:scale(1.05)}
+    .btn-outline-secondary{border-color:#9ca3af;color:#374151;transition:0.3s}
+    .btn-outline-secondary:hover{background:#9ca3af;color:#fff;transform:scale(1.05)}
+    .btn-outline-danger{border-color:#ef4444;color:#ef4444;transition:0.3s}
+    .btn-outline-danger:hover{background:#ef4444;color:#fff;transform:scale(1.05)}
+    input.form-control{box-shadow:0 4px 12px rgba(37,117,252,0.1);border:1px solid #e6edf3;border-radius:10px;transition:0.3s}
+    input.form-control:focus{border-color:var(--secondary);box-shadow:0 0 0 3px rgba(37,117,252,0.2)}
+    .avatar{display:inline-block;width:28px;height:28px;background:var(--gradient);color:#fff;border-radius:50%;text-align:center;line-height:28px;font-size:14px;margin-right:6px}
+    .modal-content{border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,0.1)}
+    tr:hover{background:#f9fafb;transition:0.3s}
+    .dark-mode{--bg:#1e1e2f;--card:#2c2c3e;--muted:#d1d5db;color:#e5e7eb}
+    .dark-mode body{background:var(--bg);color:#e5e7eb}
+    .dark-mode .card{background:var(--card)}
+    .dark-mode .table-header th{background:var(--gradient)}
+    .dark-mode input.form-control{background:#3b3b4f;color:#fff;border:1px solid #4b4b60}
+  </style>
+</head>
+<body>
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="page-title">💼 Vakansiyalar boshqaruvi</h3>
+      <div class="d-flex gap-2">
+        <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#addJobModal">➕ Yangi vakansiya</button>
+        <button class="btn btn-mode" id="toggleMode">🌙</button>
+      </div>
+    </div>
+
+    <!-- Jobs table -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Ish o‘rinlari ro'yxati</h5>
+          <input id="searchInput" class="form-control form-control-sm w-25" placeholder="🔍 Qidirish...">
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle" id="jobsTable">
+            <thead class="table-header">
+              <tr>
+                <th>#</th>
+                <th>Lavozim</th>
+                <th>Joylashuv</th>
+                <th>Maosh</th>
+                <th class="text-center">Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="jobsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal fade" id="addJobModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Yangi vakansiya qo'shish</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addJobForm">
+            <div class="mb-3">
+              <label class="form-label">Lavozim</label>
+              <input class="form-control" id="jobTitle" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Joylashuv</label>
+              <input class="form-control" id="jobLocation" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Maosh</label>
+              <input class="form-control" id="jobSalary">
+            </div>
+            <div class="text-end">
+              <button class="btn btn-gradient" type="submit">Qo'shish</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="viewJobModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Vakansiya tafsilotlari</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="jobDetails"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editJobModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Vakansiyani tahrirlash</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editJobForm">
+            <input type="hidden" id="editIndex">
+            <div class="mb-3">
+              <label class="form-label">Lavozim</label>
+              <input class="form-control" id="editJobTitle" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Joylashuv</label>
+              <input class="form-control" id="editJobLocation" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Maosh</label>
+              <input class="form-control" id="editJobSalary">
+            </div>
+            <div class="text-end">
+              <button class="btn btn-gradient" type="submit">Yangilash</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const jobs = [
+      {title:'Frontend Developer', location:"Toshkent", salary:"10,000,000 so'm"},
+      {title:'Backend Engineer', location:"Samarqand", salary:"12,000,000 so'm"}
+    ];
+
+    function renderJobs(){
+      const tbody = document.getElementById('jobsBody');
+      tbody.innerHTML = '';
+      jobs.forEach((j,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td><span class="avatar">👔</span> ${j.title}</td>
+          <td>${j.location}</td>
+          <td>${j.salary || '-'}</td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-primary me-1" onclick="viewJob(${i})">Ko'rish</button>
+            <button class="btn btn-sm btn-outline-secondary me-1" onclick="editJob(${i})">Tahrirlash</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteJob(${i})">O'chirish</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function viewJob(index){
+      const j = jobs[index];
+      document.getElementById('jobDetails').innerHTML = `
+        <p><strong>Lavozim:</strong> ${j.title}</p>
+        <p><strong>Joylashuv:</strong> ${j.location}</p>
+        <p><strong>Maosh:</strong> ${j.salary || '-'}</p>
+      `;
+      new bootstrap.Modal(document.getElementById('viewJobModal')).show();
+    }
+
+    function editJob(index){
+      const j = jobs[index];
+      document.getElementById('editIndex').value = index;
+      document.getElementById('editJobTitle').value = j.title;
+      document.getElementById('editJobLocation').value = j.location;
+      document.getElementById('editJobSalary').value = j.salary;
+      new bootstrap.Modal(document.getElementById('editJobModal')).show();
+    }
+
+    function deleteJob(index){
+      if(!confirm('Vakansiyani oʻchirishni xohlaysizmi?')) return;
+      jobs.splice(index,1);
+      renderJobs();
+    }
+
+    document.getElementById('addJobForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      jobs.push({
+        title: document.getElementById('jobTitle').value,
+        location: document.getElementById('jobLocation').value,
+        salary: document.getElementById('jobSalary').value
+      });
+      bootstrap.Modal.getInstance(document.getElementById('addJobModal')).hide();
+      this.reset();
+      renderJobs();
+    });
+
+    document.getElementById('editJobForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const index = parseInt(document.getElementById('editIndex').value,10);
+      jobs[index] = {
+        title: document.getElementById('editJobTitle').value,
+        location: document.getElementById('editJobLocation').value,
+        salary: document.getElementById('editJobSalary').value
+      };
+      bootstrap.Modal.getInstance(document.getElementById('editJobModal')).hide();
+      renderJobs();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function(){
+      const q = this.value.toLowerCase();
+      const rows = document.querySelectorAll('#jobsBody tr');
+      rows.forEach(r=> r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none');
+    });
+
+    document.getElementById('toggleMode').addEventListener('click', ()=>{
+      document.body.classList.toggle('dark-mode');
+      document.getElementById('toggleMode').textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    });
+
+    renderJobs();
+  </script>
+</body>
+</html>

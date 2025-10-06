@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Profil</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #20c997, #17a2b8);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      margin-top: 30px;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.2);
+      width: 420px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #20c997;
+      margin-bottom: 15px;
+    }
+
+    label {
+      margin-top: 8px;
+      font-weight: bold;
+    }
+
+    form, .profile-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, textarea {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 12px;
+      background: #20c997;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover { background: #138f75; }
+    .danger { background: #dc3545; }
+    .danger:hover { background: #bd2130; }
+
+    .muted {
+      color: #666;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>👤 Profil</h2>
+
+    <!-- Profil -->
+    <div class="profile-section">
+      <label>Email</label>
+      <input type="email" id="profileEmail" disabled>
+      <label>To‘liq ism</label>
+      <input type="text" id="profileName">
+      <label>Bio</label>
+      <textarea id="profileBio" rows="3"></textarea>
+      <label>CV fayl</label>
+      <input type="file" id="cvFile" accept=".pdf,.doc,.docx">
+      <div id="cvInfo" class="muted">📄 CV yuklanmagan</div>
+
+      <button onclick="loadProfile()">🔄 Profilni ko‘rish</button>
+      <button onclick="updateProfile()">📝 Profilni yangilash</button>
+      <button onclick="uploadCV()">📂 CV yuklash</button>
+      <button class="danger" onclick="deleteCV()">❌ CV o‘chirish</button>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("token");
+
+    // Profilni yuklash
+    async function loadProfile() {
+      let res = await fetch("/profile", {
+        headers: {"Authorization": "Bearer " + token}
+      });
+      let data = await res.json();
+      document.getElementById("profileEmail").value = data.email || "";
+      document.getElementById("profileName").value = data.full_name || "";
+      document.getElementById("profileBio").value = data.bio || "";
+      document.getElementById("cvInfo").innerText = data.cv ? "📄 Yuklangan: " + data.cv : "📄 CV yuklanmagan";
+    }
+
+    // Profil yangilash
+    async function updateProfile() {
+      let body = {
+        full_name: document.getElementById("profileName").value,
+        bio: document.getElementById("profileBio").value
+      };
+      await fetch("/profile/update", {
+        method: "PUT",
+        headers: {"Content-Type": "application/json", "Authorization": "Bearer " + token},
+        body: JSON.stringify(body)
+      });
+      alert("✅ Profil yangilandi!");
+      loadProfile();
+    }
+
+    // CV yuklash
+    async function uploadCV() {
+      let fileInput = document.getElementById("cvFile");
+      if (!fileInput.files.length) { alert("❗ Fayl tanlang!"); return; }
+      let fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      let res = await fetch("/profile/upload-cv", {
+        method: "POST",
+        headers: {"Authorization": "Bearer " + token},
+        body: fd
+      });
+      let data = await res.json();
+      alert("✅ CV yuklandi!");
+      document.getElementById("cvInfo").innerText = "📄 Yuklangan: " + data.file;
+    }
+
+    // CV o‘chirish
+    async function deleteCV() {
+      await fetch("/profile/delete-cv", {
+        method: "DELETE",
+        headers: {"Authorization": "Bearer " + token}
+      });
+      alert("❌ CV o‘chirildi!");
+      document.getElementById("cvInfo").innerText = "📄 CV yuklanmagan";
+    }
+
+    // Sahifa ochilganda avtomatik profil yuklansin
+    loadProfile();
+  </script>
+</body>
+</html>

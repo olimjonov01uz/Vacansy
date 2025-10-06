@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bildirishnomalar</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body{background:#f4f6fb;font-family:Segoe UI,Arial,sans-serif;}
+    .container{max-width:900px;margin-top:30px;}
+    .card{border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.08);}
+    .card-header{background:linear-gradient(135deg,#6a11cb,#2575fc);color:#fff;border-radius:12px 12px 0 0;}
+    .btn-gradient{background:linear-gradient(135deg,#6a11cb,#2575fc);color:#fff;border:none;border-radius:8px;padding:6px 14px;}
+    .btn-gradient:hover{opacity:.9}
+    .table th{background:#f1f3f9;}
+    .badge-new{background:#2575fc}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h4 class="m-0">🔔 Bildirishnomalar</h4>
+      <button class="btn-gradient" data-bs-toggle="modal" data-bs-target="#notifModal" onclick="openNewNotif()">+ Yangi</button>
+    </div>
+    <div class="card-body">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Sarlavha</th>
+            <th>Xabar</th>
+            <th>Sana</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody id="notifTable">
+          <!-- JS bilan to'ldiriladi -->
+        </tbody>
+      </table>
+      <div id="emptyState" class="text-center text-muted">Hozircha bildirishnoma yo‘q</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="notifModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="notifModalTitle">Yangi bildirishnoma</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Sarlavha</label>
+          <input type="text" id="notifTitle" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Xabar matni</label>
+          <textarea id="notifMessage" rows="3" class="form-control"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Bekor</button>
+        <button class="btn-gradient" id="saveNotifBtn">Saqlash</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let notifications = [];
+  let editingId = null;
+
+  const notifTable = document.getElementById('notifTable');
+  const emptyState = document.getElementById('emptyState');
+  const notifTitle = document.getElementById('notifTitle');
+  const notifMessage = document.getElementById('notifMessage');
+  const saveBtn = document.getElementById('saveNotifBtn');
+  const notifModalTitle = document.getElementById('notifModalTitle');
+  const notifModal = new bootstrap.Modal(document.getElementById('notifModal'));
+
+  function renderTable(){
+    notifTable.innerHTML='';
+    if(notifications.length===0){
+      emptyState.style.display='block';
+      return;
+    }
+    emptyState.style.display='none';
+    notifications.forEach((n,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td>${i+1}</td>
+        <td>${n.title}</td>
+        <td>${n.message}</td>
+        <td>${n.date}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="editNotif(${n.id})">✏️</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteNotif(${n.id})">🗑</button>
+        </td>`;
+      notifTable.appendChild(tr);
+    });
+  }
+
+  function openNewNotif(){
+    editingId=null;
+    notifModalTitle.textContent="Yangi bildirishnoma";
+    notifTitle.value=''; notifMessage.value='';
+    saveBtn.onclick=saveNotif;
+  }
+
+  function saveNotif(){
+    const title=notifTitle.value.trim();
+    const message=notifMessage.value.trim();
+    if(!title||!message) return alert("Iltimos, barcha maydonlarni to‘ldiring");
+    const notif={id:Date.now(), title, message, date:new Date().toLocaleString()};
+    notifications.push(notif);
+    notifModal.hide();
+    renderTable();
+  }
+
+  function editNotif(id){
+    const notif=notifications.find(n=>n.id===id);
+    if(!notif) return;
+    editingId=id;
+    notifModalTitle.textContent="Bildirishnomani tahrirlash";
+    notifTitle.value=notif.title;
+    notifMessage.value=notif.message;
+    saveBtn.onclick=updateNotif;
+    notifModal.show();
+  }
+
+  function updateNotif(){
+    const title=notifTitle.value.trim();
+    const message=notifMessage.value.trim();
+    if(!title||!message) return alert("Barcha maydonlarni to‘ldiring");
+    const notif=notifications.find(n=>n.id===editingId);
+    if(notif){
+      notif.title=title;
+      notif.message=message;
+      notif.date=new Date().toLocaleString();
+    }
+    notifModal.hide();
+    renderTable();
+  }
+
+  function deleteNotif(id){
+    if(!confirm("O‘chirishni xohlaysizmi?")) return;
+    notifications=notifications.filter(n=>n.id!==id);
+    renderTable();
+  }
+
+  // start empty
+  renderTable();
+</script>
+</body>
+</html>

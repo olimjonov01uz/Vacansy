@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ro'yxatdan o'tish</title>
+  <style>
+    :root{
+      --bg: linear-gradient(135deg,#e6f0ff,#f8fbff);
+      --card:#ffffff;
+      --accent:#2563eb; /* ko'k */
+      --accent-2:#7c3aed; /* binafsha */
+      --muted:#64748b;
+      --input-border:#e6eef8;
+      --success:#16a34a;
+      --danger:#dc2626;
+      --radius:10px;
+      --shadow:0 6px 18px rgba(16,24,40,0.08);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);
+      color:#0f1724;
+    }
+
+    .box{
+      width:360px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;overflow:hidden;
+      border:1px solid var(--input-border);
+    }
+
+    h2{margin:0 0 12px 0;text-align:center;color:var(--accent-2)}
+
+    label{display:block;margin-bottom:6px;font-size:13px;color:var(--muted)}
+
+    input[type="text"],input[type="email"],input[type="password"],input[type="tel"]{
+      width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e9f0ff;background:linear-gradient(180deg,#fff,#fbfdff);margin-bottom:12px;font-size:14px;color:#0b1220;
+      transition:box-shadow .15s, border-color .15s, transform .06s;
+    }
+
+    input:focus{outline:none;border-color:var(--accent);box-shadow:0 6px 18px rgba(37,99,235,0.12);transform:translateY(-1px)}
+
+    .btn{
+      width:100%;padding:11px;border-radius:8px;border:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 8px 24px rgba(124,58,237,0.12);
+    }
+    .btn:hover{opacity:0.98;transform:translateY(-1px)}
+
+    .hint{ text-align:center;margin-top:10px;font-size:14px;color:var(--muted)}
+    .hint a{color:var(--accent);text-decoration:none}
+    .hint a:hover{text-decoration:underline}
+
+    .error{display:none;color:var(--danger);background:rgba(220,38,38,0.06);padding:8px;border-radius:8px;margin-bottom:10px}
+
+    .note{font-size:12px;color:#94a3b8;margin-top:8px;text-align:center}
+
+    @media (max-width:380px){.box{width:100%;padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Ro'yxatdan o'tish</h2>
+
+    <div id="error" class="error"></div>
+
+    <form id="registerForm" action="/register/" method="post" novalidate>
+      <!-- {% csrf_token %} -->
+
+      <label for="full_name">To'liq ism</label>
+      <input type="text" id="full_name" name="full_name" placeholder="Ism Familiya" required>
+
+      <label for="phone">Telefon raqam</label>
+      <input type="tel" id="phone" name="phone" placeholder="+998901234567" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="example@domain.uz" required>
+
+      <label for="password">Parol</label>
+      <input type="password" id="password" name="password" placeholder="Kamida 6 ta belgi" required minlength="6">
+
+      <label for="confirm_password">Parolni tasdiqlang</label>
+      <input type="password" id="confirm_password" name="confirm_password" placeholder="Parolni yana kiriting" required minlength="6">
+
+      <button type="submit" class="btn">Ro'yxatdan o'tish</button>
+    </form>
+
+    <div class="note">Ro'yxatdan o'tish orqali siz <a href="#">shartlar</a> va <a href="#">maxfiylik siyosati</a> bilan rozilasiz.</div>
+    <div class="hint">Allaqachon akkauntingiz bormi? <a href="/login/">Kirish</a></div>
+  </div>
+
+  <script>
+    (function(){
+      const form = document.getElementById('registerForm');
+      const err = document.getElementById('error');
+
+      function showError(msg){ err.textContent = msg; err.style.display = 'block'; }
+      function hideError(){ err.textContent = ''; err.style.display = 'none'; }
+
+      form.addEventListener('submit', function(e){
+        hideError();
+        const fullName = form.full_name.value.trim();
+        const phone = form.phone.value.trim();
+        const email = form.email.value.trim();
+        const password = form.password.value;
+        const confirm = form.confirm_password.value;
+
+        if(!fullName){ e.preventDefault(); showError("To'liq ismni kiriting."); return; }
+        if(!phone){ e.preventDefault(); showError('Telefon raqamni kiriting.'); return; }
+        const phoneRe = /^\+?[0-9]{9,15}$/;
+        if(!phoneRe.test(phone)){ e.preventDefault(); showError('Iltimos, haqiqiy telefon raqam kiriting (masalan +998901234567).'); return; }
+
+        if(!email){ e.preventDefault(); showError('Email kiriting.'); return; }
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if(!emailRe.test(email)){ e.preventDefault(); showError('Haqiqiy email kiriting.'); return; }
+
+        if(password.length < 6){ e.preventDefault(); showError('Parol kamida 6 ta belgidan bo\'lishi kerak.'); return; }
+        if(password !== confirm){ e.preventDefault(); showError('Parollar mos emas.'); return; }
+
+        // yuborish: serverda ham tekshiruv bo'lishi kerak
+      });
+    })();
+  </script>
+</body>
+</html>

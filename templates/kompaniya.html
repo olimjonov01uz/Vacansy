@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kompaniya boshqaruvi - Dashboard</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f0f4f9; font-family: 'Segoe UI', sans-serif; }
+    .sidebar { min-height: 100vh; background: linear-gradient(180deg, #1a237e, #0d47a1); color: #fff; }
+    .sidebar h5 { color: #fff; }
+    .sidebar .nav-link { color: #cfd8dc; font-weight: 500; }
+    .sidebar .nav-link.active, .sidebar .nav-link:hover { background: #1565c0; color: #fff; border-radius: 6px; }
+    .navbar-brand { font-weight: bold; }
+    .card { border: none; border-radius: 15px; box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .btn { border-radius: 8px; }
+    .table th { background: #e3f2fd; color: #0d47a1; }
+    .table td, .table th { vertical-align: middle; }
+    .modal-content { border-radius: 12px; }
+    .dashboard-header { background: linear-gradient(90deg, #0d47a1, #1976d2, #00acc1); color: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .dashboard-header h1 { font-size: 1.9rem; margin: 0; font-weight: 600; }
+    .dashboard-header p { margin: 0; font-size: 0.95rem; opacity: 0.9; }
+    .btn-primary { background: linear-gradient(90deg, #1565c0, #42a5f5); border: none; }
+    .btn-success { background: linear-gradient(90deg, #2e7d32, #66bb6a); border: none; }
+    .btn-warning { background: linear-gradient(90deg, #ef6c00, #ffb74d); border: none; color: #fff; }
+    .btn-danger { background: linear-gradient(90deg, #b71c1c, #e53935); border: none; }
+    .btn-info { background: linear-gradient(90deg, #00838f, #26c6da); border: none; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-2 d-none d-md-block sidebar p-3">
+        <h5 class="mt-2">Kompaniya</h5>
+        <hr class="border-light">
+        <ul class="nav flex-column">
+          <li class="nav-item"><a class="nav-link active" href="#">📊 Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="#companies">🏢 Kompaniyalar</a></li>
+          <li class="nav-item"><a class="nav-link" href="#settings">⚙️ Sozlamalar</a></li>
+        </ul>
+      </nav>
+
+      <!-- Main -->
+      <main class="col-md-10 ms-sm-auto col-lg-10 px-md-4">
+        <div class="dashboard-header mt-3">
+          <h1>Kompaniya boshqaruvi</h1>
+          <p>Sizning kompaniyalaringizni boshqarish paneli</p>
+        </div>
+
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h2 class="h4">Dashboard</h2>
+          <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+              <button class="btn btn-primary btn-sm shadow" data-bs-toggle="modal" data-bs-target="#addCompanyModal">➕ Yangi kompaniya</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Companies table -->
+        <section id="companies" class="mt-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold">Kompaniyalar ro'yxati</h5>
+                <input id="searchInput" class="form-control form-control-sm w-25 shadow-sm" placeholder="🔍 Qidirish...">
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle" id="companiesTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Nomi</th>
+                      <th>Manzil</th>
+                      <th>Telefon</th>
+                      <th class="text-center">Amallar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="companiesBody">
+                    <!-- Dynamic rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="settings" class="mt-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="fw-bold">⚙️ Sozlamalar</h5>
+              <form id="companyForm">
+                <div class="mb-3">
+                  <label class="form-label">Admin nomi</label>
+                  <input class="form-control shadow-sm" id="adminName" value="Super Admin">
+                </div>
+                <button class="btn btn-success" type="submit">💾 Saqlash</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Company Modal -->
+  <div class="modal fade" id="addCompanyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">➕ Yangi kompaniya qo'shish</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addCompanyForm">
+            <div class="mb-3">
+              <label class="form-label">Kompaniya nomi</label>
+              <input class="form-control" id="compName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Manzil</label>
+              <input class="form-control" id="compAddress" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Telefon</label>
+              <input class="form-control" id="compPhone">
+            </div>
+            <button class="btn btn-primary w-100" type="submit">✅ Qo'shish</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Company Modal -->
+  <div class="modal fade" id="viewCompanyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-info text-white">
+          <h5 class="modal-title">🏢 Kompaniya tafsilotlari</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="companyDetails">
+          <!-- Dynamic details -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Company Modal -->
+  <div class="modal fade" id="editCompanyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-white">
+          <h5 class="modal-title">✏️ Kompaniya ma'lumotlarini yangilash</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editCompanyForm">
+            <input type="hidden" id="editIndex">
+            <div class="mb-3">
+              <label class="form-label">Kompaniya nomi</label>
+              <input class="form-control" id="editCompName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Manzil</label>
+              <input class="form-control" id="editCompAddress" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Telefon</label>
+              <input class="form-control" id="editCompPhone">
+            </div>
+            <button class="btn btn-warning w-100" type="submit">♻️ Yangilash</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const companies = [
+      {name:'ASAN Kompaniya', address:'Toshkent, O\'zbekiston', phone:'+998901234567'},
+      {name:'Techno Group', address:'Samarqand, O\'zbekiston', phone:'+998909876543'}
+    ];
+
+    function renderCompanies(){
+      const tbody = document.getElementById('companiesBody');
+      tbody.innerHTML = '';
+      companies.forEach((c,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td>${c.name}</td>
+          <td>${c.address}</td>
+          <td>${c.phone || '-'}</td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-info me-1" onclick="viewCompany(${i})">👁️</button>
+            <button class="btn btn-sm btn-warning me-1" onclick="editCompany(${i})">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteCompany(${i})">🗑️</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function viewCompany(index){
+      const c = companies[index];
+      document.getElementById('companyDetails').innerHTML = `
+        <p><strong>🏢 Nomi:</strong> ${c.name}</p>
+        <p><strong>📍 Manzil:</strong> ${c.address}</p>
+        <p><strong>📞 Telefon:</strong> ${c.phone || '-'}</p>
+      `;
+      new bootstrap.Modal(document.getElementById('viewCompanyModal')).show();
+    }
+
+    function editCompany(index){
+      const c = companies[index];
+      document.getElementById('editIndex').value = index;
+      document.getElementById('editCompName').value = c.name;
+      document.getElementById('editCompAddress').value = c.address;
+      document.getElementById('editCompPhone').value = c.phone;
+      new bootstrap.Modal(document.getElementById('editCompanyModal')).show();
+    }
+
+    function deleteCompany(index){
+      if(!confirm('Kompaniya o\'chirishni xohlaysizmi?')) return;
+      companies.splice(index,1);
+      renderCompanies();
+    }
+
+    // Add company
+    document.getElementById('addCompanyForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      companies.push({
+        name: document.getElementById('compName').value,
+        address: document.getElementById('compAddress').value,
+        phone: document.getElementById('compPhone').value
+      });
+      bootstrap.Modal.getInstance(document.getElementById('addCompanyModal')).hide();
+      this.reset();
+      renderCompanies();
+    });
+
+    // Edit company
+    document.getElementById('editCompanyForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const index = document.getElementById('editIndex').value;
+      companies[index] = {
+        name: document.getElementById('editCompName').value,
+        address: document.getElementById('editCompAddress').value,
+        phone: document.getElementById('editCompPhone').value
+      };
+      bootstrap.Modal.getInstance(document.getElementById('editCompanyModal')).hide();
+      renderCompanies();
+    });
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', function(){
+      const q = this.value.toLowerCase();
+      const rows = document.querySelectorAll('#companiesBody tr');
+      rows.forEach(r=>{
+        r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+
+    // Save admin settings
+    document.getElementById('companyForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      alert('✅ Sozlamalar saqlandi');
+    });
+
+    renderCompanies();
+  </script>
+</body>
+</html>
